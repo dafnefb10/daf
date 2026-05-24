@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NexusEdu MX — Educación global, contexto mexicano</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --black: #0A0A0F;
+    --blue: #1E6BFF;
+    --blue-bright: #4D8FFF;
+    --blue-dark: #0047FF;
+    --white: #F5F5FF;
+    --gray: #9A9AB0;
+    --gray-dim: #1A1A2E;
+    --border: rgba(30, 107, 255, 0.2);
+    --card-bg: rgba(255,255,255,0.03);
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    overflow-x: hidden;
+    line-height: 1.6;
+  }
+
+  /* PARTICLES BG */
+  #particles {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 0;
+    background: radial-gradient(ellipse at 20% 50%, rgba(30,107,255,0.08) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 20%, rgba(0,71,255,0.06) 0%, transparent 50%);
+  }
+  .dot {
+    position: absolute;
+    width: 2px; height: 2px;
+    background: var(--blue);
+    border-radius: 50%;
+    opacity: 0;
+    animation: float linear infinite;
+  }
+  @keyframes float {
+    0% { opacity: 0; transform: translateY(0) scale(1); }
+    10% { opacity: 0.6; }
+    90% { opacity: 0.2; }
+    100% { opacity: 0; transform: translateY(-600px) scale(0.5); }
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1rem 3rem;
+    background: rgba(10,10,15,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.4rem;
+    color: var(--white);
+    letter-spacing: -0.5px;
+  }
+  .logo span { color: var(--blue); }
+  .nav-links { display: flex; gap: 2rem; }
+  .nav-links a {
+    color: var(--gray);
+    text-decoration: none;
+    font-size: 0.9rem;
+    transition: color 0.2s;
+    cursor: pointer;
+  }
+  .nav-links a:hover { color: var(--white); }
+  .nav-cta {
+    background: var(--blue);
+    color: white;
+    border: none;
+    padding: 0.5rem 1.4rem;
+    border-radius: 6px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .nav-cta:hover { background: var(--blue-bright); transform: translateY(-1px); }
+
+  /* SECTIONS */
+  section { position: relative; z-index: 1; }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center;
+    padding: 8rem 2rem 4rem;
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(30,107,255,0.12);
+    border: 1px solid rgba(30,107,255,0.3);
+    border-radius: 100px;
+    padding: 0.35rem 1rem;
+    font-size: 0.8rem;
+    color: var(--blue-bright);
+    margin-bottom: 1.8rem;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .badge-dot {
+    width: 6px; height: 6px;
+    background: var(--blue);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(1.4)} }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(2.8rem, 6vw, 5.5rem);
+    line-height: 1.05;
+    letter-spacing: -2px;
+    max-width: 900px;
+    margin-bottom: 1.5rem;
+  }
+  h1 .gradient {
+    background: linear-gradient(135deg, #4D8FFF, #1E6BFF, #0047FF);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero-sub {
+    color: var(--gray);
+    font-size: 1.15rem;
+    max-width: 560px;
+    margin-bottom: 3rem;
+    font-weight: 300;
+  }
+  .hero-btns { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+  .btn-primary {
+    background: var(--blue);
+    color: white;
+    padding: 0.85rem 2rem;
+    border-radius: 8px;
+    border: none;
+    font-family: 'DM Sans'; font-size: 1rem; font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-primary:hover { background: var(--blue-bright); transform: translateY(-2px); }
+  .btn-secondary {
+    background: transparent;
+    color: var(--white);
+    padding: 0.85rem 2rem;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    font-family: 'DM Sans'; font-size: 1rem; font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-secondary:hover { border-color: var(--blue); background: rgba(30,107,255,0.08); }
+
+  .hero-stats {
+    display: flex; gap: 3rem; justify-content: center;
+    margin-top: 4rem;
+    padding-top: 3rem;
+    border-top: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+  .stat { text-align: center; }
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 2rem;
+    color: var(--white);
+  }
+  .stat-num span { color: var(--blue); }
+  .stat-label { color: var(--gray); font-size: 0.85rem; margin-top: 0.25rem; }
+
+  /* MODULES SECTION */
+  .modules-section { padding: 7rem 3rem; max-width: 1100px; margin: 0 auto; }
+  .section-header { text-align: center; margin-bottom: 4rem; }
+  .section-tag {
+    display: inline-block;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--blue);
+    margin-bottom: 1rem;
+  }
+  h2 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(2rem, 4vw, 3rem);
+    letter-spacing: -1px;
+    line-height: 1.1;
+  }
+  .section-sub { color: var(--gray); margin-top: 0.75rem; font-size: 1rem; }
+
+  .modules-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+  }
+  .module-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2rem;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+  .module-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(30,107,255,0.6), transparent);
+    transform: scaleX(0);
+    transition: transform 0.4s;
+  }
+  .module-card:hover::before { transform: scaleX(1); }
+  .module-card:hover {
+    border-color: rgba(30,107,255,0.5);
+    background: rgba(30,107,255,0.05);
+    transform: translateY(-4px);
+  }
+  .module-icon {
+    width: 48px; height: 48px;
+    background: rgba(30,107,255,0.15);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.4rem;
+    margin-bottom: 1.2rem;
+  }
+  .module-card h3 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1.1rem;
+    margin-bottom: 0.5rem;
+    color: var(--white);
+  }
+  .module-card p { color: var(--gray); font-size: 0.9rem; line-height: 1.6; }
+  .module-tag {
+    display: inline-block;
+    margin-top: 1rem;
+    font-size: 0.75rem;
+    background: rgba(30,107,255,0.12);
+    color: var(--blue-bright);
+    padding: 0.25rem 0.75rem;
+    border-radius: 100px;
+    border: 1px solid rgba(30,107,255,0.2);
+  }
+
+  /* RADAR CHART DEMO */
+  .demo-section {
+    padding: 5rem 3rem;
+    background: rgba(255,255,255,0.01);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  .demo-inner {
+    max-width: 1000px; margin: 0 auto;
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 4rem; align-items: center;
+  }
+  .demo-text h2 { margin-bottom: 1rem; }
+  .demo-text p { color: var(--gray); margin-bottom: 1.5rem; }
+  .profile-tags { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.5rem; }
+  .p-tag {
+    font-size: 0.8rem;
+    padding: 0.35rem 0.9rem;
+    border-radius: 100px;
+    border: 1px solid;
+  }
+  .p-tag-a { border-color: rgba(30,107,255,0.4); color: #7db0ff; background: rgba(30,107,255,0.08); }
+  .p-tag-b { border-color: rgba(0,200,150,0.4); color: #5de8b8; background: rgba(0,200,150,0.08); }
+  .p-tag-c { border-color: rgba(255,180,0,0.4); color: #ffd068; background: rgba(255,180,0,0.08); }
+  .radar-container { display: flex; justify-content: center; align-items: center; }
+
+  /* MATCHING SECTION */
+  .matching-section { padding: 7rem 3rem; max-width: 1100px; margin: 0 auto; }
+  .match-cards { display: flex; flex-direction: column; gap: 1rem; margin-top: 2.5rem; }
+  .match-card {
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.2rem 1.5rem;
+    transition: all 0.2s;
+    animation: slideIn 0.5s ease forwards;
+    opacity: 0;
+  }
+  .match-card:nth-child(1) { animation-delay: 0.1s; }
+  .match-card:nth-child(2) { animation-delay: 0.2s; }
+  .match-card:nth-child(3) { animation-delay: 0.3s; }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(-20px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  .match-card:hover { border-color: rgba(30,107,255,0.5); transform: translateX(6px); }
+  .match-left { display: flex; align-items: center; gap: 1rem; }
+  .avatar {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    flex-shrink: 0;
+  }
+  .av-blue { background: rgba(30,107,255,0.2); color: #7db0ff; border: 1px solid rgba(30,107,255,0.3); }
+  .av-teal { background: rgba(0,200,150,0.15); color: #5de8b8; border: 1px solid rgba(0,200,150,0.25); }
+  .av-pink { background: rgba(255,100,160,0.15); color: #ff9dd0; border: 1px solid rgba(255,100,160,0.25); }
+  .match-name { font-weight: 500; font-size: 0.95rem; }
+  .match-info { color: var(--gray); font-size: 0.82rem; margin-top: 2px; }
+  .match-right { display: flex; align-items: center; gap: 1rem; }
+  .match-pct {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.4rem;
+    color: var(--blue-bright);
+  }
+  .match-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--gray);
+    padding: 0.4rem 1rem;
+    border-radius: 6px;
+    font-family: 'DM Sans'; font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .match-btn:hover { border-color: var(--blue); color: var(--white); }
+
+  /* AI LOCALIZER */
+  .ai-section {
+    padding: 7rem 3rem;
+    background: rgba(255,255,255,0.01);
+    border-top: 1px solid var(--border);
+  }
+  .ai-inner { max-width: 900px; margin: 0 auto; }
+  .ai-demo {
+    background: rgba(10,10,20,0.8);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    margin-top: 3rem;
+  }
+  .ai-topbar {
+    background: rgba(30,107,255,0.08);
+    border-bottom: 1px solid var(--border);
+    padding: 0.75rem 1.25rem;
+    display: flex; align-items: center; gap: 0.75rem;
+  }
+  .ai-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .dot-r { background: #ff5f57; } .dot-y { background: #febc2e; } .dot-g { background: #28c840; }
+  .ai-title { color: var(--gray); font-size: 0.85rem; margin-left: auto; }
+  .ai-body { display: grid; grid-template-columns: 1fr 1fr; }
+  .ai-panel { padding: 1.5rem; }
+  .ai-panel:first-child { border-right: 1px solid var(--border); }
+  .panel-label {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--gray);
+    margin-bottom: 1rem;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .panel-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--gray); }
+  .panel-dot.active { background: #28c840; animation: pulse 1.5s infinite; }
+  .ai-text { color: #8888aa; font-size: 0.88rem; line-height: 1.7; }
+  .ai-text .highlight { color: var(--white); }
+  .ai-text .blue { color: var(--blue-bright); }
+  .ai-text .green { color: #5de8b8; }
+  .notes-box {
+    margin: 1rem -1.5rem -1.5rem;
+    padding: 1rem 1.5rem;
+    background: rgba(30,107,255,0.06);
+    border-top: 1px solid var(--border);
+    font-size: 0.8rem;
+    color: var(--blue-bright);
+  }
+  .notes-box strong { display: block; margin-bottom: 4px; color: var(--blue-bright); }
+
+  /* STACK */
+  .stack-section { padding: 5rem 3rem; max-width: 900px; margin: 0 auto; text-align: center; }
+  .stack-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; margin-top: 2.5rem; }
+  .stack-chip {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.6rem 1.2rem;
+    font-size: 0.88rem;
+    color: var(--gray);
+    transition: all 0.2s;
+  }
+  .stack-chip:hover { border-color: var(--blue); color: var(--white); background: rgba(30,107,255,0.06); }
+  .stack-chip span { color: var(--blue-bright); font-weight: 500; }
+
+  /* CTA */
+  .cta-section {
+    padding: 8rem 3rem;
+    text-align: center;
+    position: relative;
+  }
+  .cta-glow {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 600px; height: 300px;
+    background: radial-gradient(ellipse, rgba(30,107,255,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .cta-section h2 { margin-bottom: 1rem; position: relative; }
+  .cta-section p { color: var(--gray); margin-bottom: 2.5rem; position: relative; }
+  .cta-btns { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; position: relative; }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 2rem 3rem;
+    display: flex; justify-content: space-between; align-items: center;
+    color: var(--gray);
+    font-size: 0.85rem;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+  .footer-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.1rem;
+    color: var(--white);
+  }
+  .footer-logo span { color: var(--blue); }
+  .footer-links { display: flex; gap: 1.5rem; }
+  .footer-links a { color: var(--gray); text-decoration: none; font-size: 0.85rem; transition: color 0.2s; }
+  .footer-links a:hover { color: var(--white); }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { display: none; }
+    .modules-section, .matching-section { padding: 4rem 1.5rem; }
+    .demo-inner { grid-template-columns: 1fr; gap: 2rem; }
+    .ai-body { grid-template-columns: 1fr; }
+    .ai-panel:first-child { border-right: none; border-bottom: 1px solid var(--border); }
+    .hero-stats { gap: 1.5rem; }
+    footer { flex-direction: column; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<div id="particles"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">Nexus<span>Edu</span> MX</div>
+  <div class="nav-links">
+    <a href="#modulos">Módulos</a>
+    <a href="#matching">Matching</a>
+    <a href="#ia">IA</a>
+    <a href="#stack">Stack</a>
+  </div>
+  <button class="nav-cta">Comenzar →</button>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-badge">
+    <div class="badge-dot"></div>
+    Plataforma EdTech · México
+  </div>
+  <h1>Educación global,<br>contexto <span class="gradient">100% mexicano</span></h1>
+  <p class="hero-sub">Conectamos estudiantes internacionales con mexicanos usando IA psicográfica y localización cultural inteligente.</p>
+  <div class="hero-btns">
+    <button class="btn-primary">Crear mi perfil ✦</button>
+    <button class="btn-secondary">Ver demo</button>
+  </div>
+  <div class="hero-stats">
+    <div class="stat">
+      <div class="stat-num">12<span>K+</span></div>
+      <div class="stat-label">Estudiantes activos</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">94<span>%</span></div>
+      <div class="stat-label">Compatibilidad promedio</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">8<span>K+</span></div>
+      <div class="stat-label">Cursos localizados</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">32<span>+</span></div>
+      <div class="stat-label">Países representados</div>
+    </div>
+  </div>
+</section>
+
+<!-- MODULES -->
+<section id="modulos">
+  <div class="modules-section">
+    <div class="section-header">
+      <div class="section-tag">■ Módulos de la plataforma</div>
+      <h2>Todo lo que necesitas<br>en un solo lugar</h2>
+      <p class="section-sub">5 módulos integrados para una experiencia educativa completa</p>
+    </div>
+    <div class="modules-grid">
+      <div class="module-card">
+        <div class="module-icon">🔐</div>
+        <h3>Autenticación & Perfil</h3>
+        <p>Registro seguro con JWT + bcrypt, verificación de correo, perfil con idioma nativo, país de origen y nivel educativo.</p>
+        <span class="module-tag">JWT · bcrypt · Nodemailer</span>
+      </div>
+      <div class="module-card">
+        <div class="module-icon">🧬</div>
+        <h3>Cuestionario Psicográfico</h3>
+        <p>40 preguntas basadas en Big Five (OCEAN) + estilos de Kolb. Genera tu perfil visualizado en radar chart con etiquetas como "Pensador Analítico".</p>
+        <span class="module-tag">OCEAN · Kolb · Recharts</span>
+      </div>
+      <div class="module-card">
+        <div class="module-icon">🤝</div>
+        <h3>Sistema de Matching</h3>
+        <p>Algoritmo de similitud coseno entre vectores psicográficos. Muestra porcentaje de afinidad, áreas compartidas y estilos compatibles.</p>
+        <span class="module-tag">Cosine Similarity · Redis</span>
+      </div>
+      <div class="module-card">
+        <div class="module-icon">🤖</div>
+        <h3>IA de Localización</h3>
+        <p>Claude API mexicaniza contenido global: sustituye ejemplos anglosajones por CEMEX, OXXO, Metro CDMX. Mantiene rigor académico.</p>
+        <span class="module-tag">Claude claude-sonnet-4-20250514 · API</span>
+      </div>
+      <div class="module-card">
+        <div class="module-icon">📚</div>
+        <h3>Biblioteca de Cursos</h3>
+        <p>Repositorio de cursos localizados validados por la comunidad. Sistema de votación, categorías STEM, Negocios, Arte y más.</p>
+        <span class="module-tag">PostgreSQL · Comunidad</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RADAR DEMO -->
+<section class="demo-section">
+  <div class="demo-inner">
+    <div class="demo-text">
+      <div class="section-tag">■ Perfil psicográfico</div>
+      <h2>Conoce tu<br>personalidad académica</h2>
+      <p>Tu vector OCEAN + estilo Kolb alimenta el algoritmo de matching para conectarte con estudiantes realmente compatibles.</p>
+      <div class="profile-tags">
+        <span class="p-tag p-tag-a">Pensador Analítico</span>
+        <span class="p-tag p-tag-b">Colaborador Empático</span>
+        <span class="p-tag p-tag-c">Explorador Creativo</span>
+        <span class="p-tag p-tag-a">Aprendiz Visual</span>
+        <span class="p-tag p-tag-b">Líder Reflexivo</span>
+      </div>
+    </div>
+    <div class="radar-container">
+      <canvas id="radarChart" width="320" height="320"></canvas>
+    </div>
+  </div>
+</section>
+
+<!-- MATCHING -->
+<section id="matching">
+  <div class="matching-section">
+    <div class="section-tag">■ Tus matches</div>
+    <h2>Afinidades reales,<br>conexiones que importan</h2>
+    <div class="match-cards">
+      <div class="match-card">
+        <div class="match-left">
+          <div class="avatar av-blue">KA</div>
+          <div>
+            <div class="match-name">Kaito Adachi</div>
+            <div class="match-info">Japón · Ingeniería de Sistemas · Estilo: Convergente</div>
+          </div>
+        </div>
+        <div class="match-right">
+          <div class="match-pct">97%</div>
+          <button class="match-btn">Conectar</button>
+        </div>
+      </div>
+      <div class="match-card">
+        <div class="match-left">
+          <div class="avatar av-teal">SR</div>
+          <div>
+            <div class="match-name">Sofia Restrepo</div>
+            <div class="match-info">Colombia · Diseño UX · Estilo: Acomodador</div>
+          </div>
+        </div>
+        <div class="match-right">
+          <div class="match-pct">91%</div>
+          <button class="match-btn">Conectar</button>
+        </div>
+      </div>
+      <div class="match-card">
+        <div class="match-left">
+          <div class="avatar av-pink">LM</div>
+          <div>
+            <div class="match-name">Lena Müller</div>
+            <div class="match-info">Alemania · Ciencias de Datos · Estilo: Asimilador</div>
+          </div>
+        </div>
+        <div class="match-right">
+          <div class="match-pct">88%</div>
+          <button class="match-btn">Conectar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- AI LOCALIZER DEMO -->
+<section class="ai-section" id="ia">
+  <div class="ai-inner">
+    <div class="section-tag">■ IA de localización</div>
+    <h2>De <em>Silicon Valley</em><br>a <span style="background:linear-gradient(135deg,#4D8FFF,#5de8b8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">Guadalajara Tech Hub</span></h2>
+    <p style="color:var(--gray);margin-top:0.75rem">Transformamos contenido educativo global en experiencias auténticamente mexicanas</p>
+    <div class="ai-demo">
+      <div class="ai-topbar">
+        <div class="ai-dot dot-r"></div>
+        <div class="ai-dot dot-y"></div>
+        <div class="ai-dot dot-g"></div>
+        <div class="ai-title">NexusEdu IA · Localizador Cultural — claude-sonnet-4-20250514</div>
+      </div>
+      <div class="ai-body">
+        <div class="ai-panel">
+          <div class="panel-label"><div class="panel-dot"></div>Original (EN)</div>
+          <div class="ai-text">
+            "Consider how <span class="highlight">Amazon</span> disrupted retail. The company started in a <span class="highlight">Seattle garage</span> and scaled using <span class="highlight">credit card debt</span>. A similar startup mentality drives <span class="highlight">Silicon Valley</span> today, where founders pitch VCs over <span class="highlight">coffee at Blue Bottle</span>..."
+          </div>
+        </div>
+        <div class="ai-panel">
+          <div class="panel-label"><div class="panel-dot active"></div>Localizado (MX)</div>
+          <div class="ai-text">
+            "Considera cómo <span class="green">OXXO</span> transformó el retail en México. La empresa creció desde <span class="green">Monterrey</span> expandiéndose con modelo de franquicia accesible. Una mentalidad similar impulsa el ecosistema de <span class="green">Guadalajara Tech Hub</span>, donde los founders presentan a fondos como <span class="green">ALLVP</span> en eventos de <span class="green">Meetup CDMX</span>..."
+          </div>
+          <div class="notes-box">
+            <strong>📌 Notas de localización:</strong>
+            Amazon → OXXO (modelo de distribución masiva MX) · Seattle → Monterrey · Silicon Valley → GDL Tech Hub · VCs → fondos latinoamericanos
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STACK -->
+<section class="stack-section" id="stack">
+  <div class="section-tag">■ Stack técnico</div>
+  <h2>Construido con las mejores<br>herramientas del ecosistema</h2>
+  <div class="stack-grid">
+    <div class="stack-chip"><span>Frontend</span> · Next.js 14</div>
+    <div class="stack-chip"><span>Estilos</span> · Tailwind CSS</div>
+    <div class="stack-chip"><span>Animaciones</span> · Framer Motion</div>
+    <div class="stack-chip"><span>Charts</span> · Recharts</div>
+    <div class="stack-chip"><span>Backend</span> · Node.js + Express</div>
+    <div class="stack-chip"><span>ORM</span> · Prisma</div>
+    <div class="stack-chip"><span>BD</span> · PostgreSQL</div>
+    <div class="stack-chip"><span>Caché</span> · Redis</div>
+    <div class="stack-chip"><span>IA</span> · Claude API</div>
+    <div class="stack-chip"><span>Auth</span> · JWT + bcrypt</div>
+    <div class="stack-chip"><span>Deploy</span> · Vercel + Railway</div>
+    <div class="stack-chip"><span>Email</span> · Nodemailer</div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="cta-glow"></div>
+  <div class="section-tag">■ Únete hoy</div>
+  <h2>Empieza tu aventura<br>educativa ahora</h2>
+  <p>Crea tu perfil psicográfico gratis y encuentra tus matches en minutos</p>
+  <div class="cta-btns">
+    <button class="btn-primary">Crear cuenta gratis ✦</button>
+    <button class="btn-secondary">Ver la documentación</button>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Nexus<span>Edu</span> MX</div>
+  <div>Hecho con ♥ en México · 2025</div>
+  <div class="footer-links">
+    <a href="#">Privacidad</a>
+    <a href="#">Términos</a>
+    <a href="#">Docs</a>
+  </div>
+</footer>
+
+<script>
+  // Partículas flotantes
+  const container = document.getElementById('particles');
+  for (let i = 0; i < 40; i++) {
+    const d = document.createElement('div');
+    d.className = 'dot';
+    d.style.left = Math.random() * 100 + '%';
+    d.style.bottom = '-10px';
+    d.style.animationDuration = (8 + Math.random() * 15) + 's';
+    d.style.animationDelay = (Math.random() * 15) + 's';
+    d.style.opacity = Math.random() * 0.8;
+    container.appendChild(d);
+  }
+
+  // Radar Chart — se inicializa cuando Chart.js carga
+  function initRadar() {
+    const ctx = document.getElementById('radarChart').getContext('2d');
+    new Chart(ctx, {
+      type: 'radar',
+      data: {
+        labels: ['Apertura', 'Responsabilidad', 'Extroversión', 'Amabilidad', 'Estabilidad'],
+        datasets: [
+          {
+            label: 'Mi perfil',
+            data: [85, 70, 60, 90, 75],
+            backgroundColor: 'rgba(30,107,255,0.15)',
+            borderColor: '#1E6BFF',
+            borderWidth: 2,
+            pointBackgroundColor: '#4D8FFF',
+            pointRadius: 5,
+          },
+          {
+            label: 'Match ideal',
+            data: [80, 65, 75, 85, 80],
+            backgroundColor: 'rgba(93,232,184,0.08)',
+            borderColor: '#5de8b8',
+            borderWidth: 1.5,
+            borderDash: [5, 3],
+            pointBackgroundColor: '#5de8b8',
+            pointRadius: 4,
+          }
+        ]
+      },
+      options: {
+        responsive: false,
+        scales: {
+          r: {
+            min: 0, max: 100,
+            ticks: { display: false, stepSize: 25 },
+            grid: { color: 'rgba(30,107,255,0.15)' },
+            angleLines: { color: 'rgba(30,107,255,0.12)' },
+            pointLabels: {
+              color: '#9A9AB0',
+              font: { family: 'DM Sans', size: 12 }
+            }
+          }
+        },
+        plugins: {
+          legend: {
+            labels: {
+              color: '#9A9AB0',
+              font: { family: 'DM Sans', size: 11 },
+              boxWidth: 12
+            }
+          }
+        }
+      }
+    });
+  }
+
+  // Esperar a que Chart.js esté disponible
+  if (typeof Chart !== 'undefined') {
+    initRadar();
+  } else {
+    window.addEventListener('load', initRadar);
+  }
+</script>
+</body>
+</html>
